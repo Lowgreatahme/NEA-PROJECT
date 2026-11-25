@@ -22,14 +22,14 @@ namespace NEA_PROJECT
         int TurnNum = 1;
 
         int CurrentWave = 1;
-        
+
 
         public List<Enemy> Enemies = new List<Enemy>(); //List of enemies loaded from the JSON file
         public Enemy Enemy1;
 
         public void ActiveTurn(Move SelectedMove)
         {
-            
+
             log = "Battle Log:\n" + Enemy1.Name + " HP: " + Enemy1.CurrentVigor + "\n" + Player.Name + " HP: " + Player.CurrentVigor + "\n";
             Combat_Engine combat_Engine = new Combat_Engine();
             BattleLog.Text = log;
@@ -76,7 +76,7 @@ namespace NEA_PROJECT
         public CombatForm()
         {
 
-            
+
             InitializeComponent();
             Enemies = JsonLoader.LoadEnemies("JSON Files\\EnemyData.json");
 
@@ -85,7 +85,7 @@ namespace NEA_PROJECT
             if (Enemies != null && Enemies.Count > 0)
             {
 
-                
+
                 WavesManager wavesManager = new WavesManager(Player, Enemies, CurrentWave);
                 Enemy1 = wavesManager.SelectEnemyForWave();
                 log = "Turn 1: " + Enemy1.Name + " HP: " + Enemy1.CurrentVigor + "\n" + Player.Name + " HP: " + Player.CurrentVigor;
@@ -209,16 +209,7 @@ namespace NEA_PROJECT
                 Display_Panel.Controls.Clear();
                 EnableMainButtons(sender, e);
             };
-
         }
-
-
-
-
-
-
-
-        private void Display_Panel_Paint(object sender, PaintEventArgs e) { }
 
         private void Magic_Button_Click(object sender, EventArgs e)
         {
@@ -321,8 +312,56 @@ namespace NEA_PROJECT
 
         }
 
-        private void CombatForm_Load(object sender, EventArgs e)
+        private void Act_Button_Click(object sender, EventArgs e)
         {
+            DisableButtons(sender, e);
+            Button Move1 = new Button();
+            Button Move2 = new Button();
+            Button Move3 = new Button();
+            
+            int CurrentX = Move1.Location.X;
+            int CurrentY = Move1.Location.Y;
+            int MovesMade = 0;
+
+            Move1.Size = new Size(120, 40);
+            Move1.Text = "Guard";
+            Display_Panel.Controls.Add(Move1);
+
+            MovesMade++;
+
+            Move2.Size = new Size(120, 40);
+            Move2.Text = "Focus";
+            Display_Panel.Controls.Add(Move2);
+
+            MovesMade++;
+
+            Move3.Size = new Size(120, 40);
+            Move3.Text = "Inspect";
+            Display_Panel.Controls.Add(Move3);
+
+            Move2.Location = new Point(CurrentX, CurrentY + 40);
+            Move3.Location = new Point(CurrentX, CurrentY + 80);
+
+            MovesMade++;
+
+            Move1.Click += (s, args) =>
+            {
+                ZeroOut();
+                Display_Panel.Controls.Clear();
+                EnableMainButtons(sender, e);
+            };
+            Move2.Click += (s, args) =>
+            {
+                ZeroOut();
+                Display_Panel.Controls.Clear();
+                EnableMainButtons(sender, e);
+            };
+            Move3.Click += (s, args) =>
+            {
+                ZeroOut();
+                Display_Panel.Controls.Clear();
+                EnableMainButtons(sender, e);
+            };
 
         }
 
@@ -350,7 +389,7 @@ namespace NEA_PROJECT
         }
         private void EnemyHP_Label_Change()
         {
-            
+
             int count = Enemy1.CurrentVigor / 10;
             int count2 = Enemy1.Vigor / 10;
 
@@ -362,15 +401,28 @@ namespace NEA_PROJECT
             {
                 count2 = 0;
             }
+            if (count < 0)
+            {
+                count = 0;
+            }
             EnemyHP_Label.Text = "Enemy HP: [ " + ("#".PadLeft(count, '#'));
             EnemyHP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
 
 
         }
 
-        private void EnemyHP_Label_Click(object sender, EventArgs e)
+        public void ZeroOut()
         {
+            int OriginalStrength = Player.Strength;
+            int OriginalMind = Player.Mind;
 
+            
+
+            ActiveTurn(Player.Moves[0]);
+
+            Player.Strength = OriginalStrength;
+            Player.Mind = OriginalMind;
         }
+        
     }
 }

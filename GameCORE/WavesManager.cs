@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using GameCORE.Player_Classes;
 using GameCORE.Enumerations;
+using System.Security.Cryptography;
 
 namespace GameCORE
 {
@@ -32,16 +33,25 @@ namespace GameCORE
             {
                 int RandomIndex = rnd.Next(Enemies.Count - 2, Enemies.Count);
                 CurrentEnemy = Enemies[RandomIndex];
-                int scale = CurrentWave / 2;
+                
+                
+                int scale = Math.Max(1, CurrentWave / 2);
                 ScaleEnemy(CurrentEnemy, scale);
+
                 return CurrentEnemy;
             }
             else
             {
                 int RandomIndex = rnd.Next(0, Enemies.Count - 2);
                 CurrentEnemy = Enemies[RandomIndex];
-                int scale = CurrentWave / 2;
+                int scale = Math.Max(1, CurrentWave / 2);
                 ScaleEnemy(CurrentEnemy, scale);
+
+                if (CurrentEnemy.CurrentVigor <= 0)
+                {
+                    CurrentEnemy.CurrentVigor = CurrentEnemy.Vigor;
+                }
+
                 return CurrentEnemy;
             }
             

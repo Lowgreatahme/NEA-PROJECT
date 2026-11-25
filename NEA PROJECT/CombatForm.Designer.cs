@@ -82,6 +82,7 @@
             Act_Button.TabIndex = 3;
             Act_Button.Text = "Act";
             Act_Button.UseVisualStyleBackColor = true;
+            Act_Button.Click += Act_Button_Click;
             // 
             // Display_Panel
             // 
@@ -89,7 +90,6 @@
             Display_Panel.Name = "Display_Panel";
             Display_Panel.Size = new Size(346, 177);
             Display_Panel.TabIndex = 5;
-            Display_Panel.Paint += Display_Panel_Paint;
             // 
             // Floor_Label
             // 
@@ -120,7 +120,6 @@
             EnemyHP_Label.Size = new Size(122, 28);
             EnemyHP_Label.TabIndex = 8;
             EnemyHP_Label.Text = "Enemy HP  []";
-            EnemyHP_Label.Click += EnemyHP_Label_Click;
             // 
             // EnemyMP_Label
             // 
@@ -167,7 +166,6 @@
             Controls.Add(Display_Panel);
             Name = "CombatForm";
             Text = "CombatForm";
-            Load += CombatForm_Load;
             ResumeLayout(false);
             PerformLayout();
         }
