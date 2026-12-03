@@ -10,17 +10,19 @@ using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Text;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Windows.Forms;
 
 namespace NEA_PROJECT
 {
+
     public partial class CombatForm : Form
     {
-        string log = "";
-        int TurnNum = 1;
 
+        int TurnNum = 1;
+        string battleLog = "";
         int CurrentWave = 1;
 
 
@@ -30,9 +32,12 @@ namespace NEA_PROJECT
         public void ActiveTurn(Move SelectedMove)
         {
 
-            log = "Battle Log:\n" + Enemy1.Name + " HP: " + Enemy1.CurrentVigor + "\n" + Player.Name + " HP: " + Player.CurrentVigor + "\n";
-            Combat_Engine combat_Engine = new Combat_Engine();
-            BattleLog.Text = log;
+
+
+
+
+
+
             if (Player.CurrentMana < SelectedMove.ManaCost)
             {
 
@@ -40,45 +45,112 @@ namespace NEA_PROJECT
                 EnemyHP_Label_Change();
                 return;
             }
-            else
+
+            Combat_Engine combat_Engine = new Combat_Engine();
+
+            combat_Engine.TurnOrder(Enemy1, Player, SelectedMove);
+
+            battleLog = $"Battle Log:\r\n" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" + $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana} \r\n \r\n" + $"{Enemy1.Name} dealt {Enemy1.LastDamageDealt} damage to {Player.Name}\r\n" + $"{Player.Name} dealt {Player.LastDamageDealt} damage to {Enemy1.Name}";
+
+            BattleLog.Text = battleLog;
+            EnemyHP_Label_Change();
+            EnemyMP_Label_Change();
+
+            if (Enemy1.CurrentVigor <= 0)
             {
+                BattleLog.Text += "\r\n Victory!";
+                Combat_Button.Visible = false;
+                Magic_Button.Visible = false;
+                Act_Button.Visible = false;
+                Items_Button.Visible = false;
 
-
-                combat_Engine.TurnOrder(Enemy1, Player, SelectedMove);
-                EnemyHP_Label_Change();
-                BattleLog.Text += Enemy1.Name + "dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "\n" + Player.Name + " dealt " + Player.LastDamageDealt + " damage to " + Enemy1.Name;
-                if (Enemy1.CurrentVigor <= 0)
+                Button NextWaveButton = new Button();
+                NextWaveButton.Size = new Size(120, 40);
+                NextWaveButton.Text = "Next Wave";
+                Display_Panel.Controls.Add(NextWaveButton);
+                NextWaveButton.Location = new Point(0, 0);
+                NextWaveButton.Visible = true;
+                NextWaveButton.BringToFront();
+            
+                NextWaveButton.Click += (s, args) =>
                 {
+                    
+                    CurrentWave++;
+                    TurnNum = 1;
 
-                    BattleLog.Text = "Victory!";
+                    wavesManager.CurrentWave = CurrentWave;
+
+                    EnemyName_Label.Text = "Enemy: " + Enemy1.Name;
+                    battleLog = $"Battle Log:\r\n" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" + $"{Player.Name} HP: {Player.CurrentVigor}";
+
+                    if (Enemies != null && Enemies.Count > 0)
+                    {
+
+
+
+                        Enemy1 = wavesManager.SelectEnemyForWave();
+                        EnemyName_Label.Text = "Enemy: " + Enemy1.Name;
+
+                        BattleLog.Text = battleLog = $"Battle Log:\r\n" +
+                $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" +
+                $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana}";
+
+                        BattleLog.Text = battleLog;
+
+                        EnemyHP_Label_Change();
+                        EnemyMP_Label_Change();
+
+                        Display_Panel.Controls.Clear();
+
+
+
+
+                        EnableMainButtons();
+
+                    }
+                    else
+                    {
+                        BattleLog.Text = "No enemies loaded";
+                    }
+                
+
+
+
+
+                }
+            ;
+
+                if (Player.CurrentVigor <= 0)
+                {
+                    BattleLog.Text += "\r\nLost!";
                     return;
-                }
-                else if (Player.CurrentVigor <= 0)
-                {
 
-                    BattleLog.Text = "LOST!";
-                    return;
+                    DisableButtons();
+                    Display_Panel.Controls.Clear();
                 }
 
-                else
-                {
-
-                    TurnNum++;
-                    BattleLog.Text += "\n \n" + log;
-                }
-
-
+                
 
             }
 
+            TurnNum++;
 
+            Floor_Label.Text = "Floor: " + CurrentWave + " | Turn: " + TurnNum;
         }
+
+
+
+
+        private WavesManager wavesManager;
+
         public CombatForm()
         {
-
-
             InitializeComponent();
             Enemies = JsonLoader.LoadEnemies("JSON Files\\EnemyData.json");
+
+            wavesManager = new WavesManager(Player, Enemies, CurrentWave);
+
+
 
 
 
@@ -86,11 +158,15 @@ namespace NEA_PROJECT
             {
 
 
-                WavesManager wavesManager = new WavesManager(Player, Enemies, CurrentWave);
-                Enemy1 = wavesManager.SelectEnemyForWave();
-                log = "Turn 1: " + Enemy1.Name + " HP: " + Enemy1.CurrentVigor + "\n" + Player.Name + " HP: " + Player.CurrentVigor;
-                BattleLog.Text = log;
 
+                Enemy1 = wavesManager.SelectEnemyForWave();
+                EnemyName_Label.Text += " " + Enemy1.Name;
+
+                BattleLog.Text = battleLog = $"Battle Log:\r\n" +
+        $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" +
+        $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana}";
+                EnemyHP_Label_Change();
+                EnemyMP_Label_Change();
             }
             else
             {
@@ -107,7 +183,7 @@ namespace NEA_PROJECT
         {
 
 
-            DisableButtons(sender, e);
+            DisableButtons();
             Button Move1 = new Button();
             Button Move2 = new Button();
             Button Move3 = new Button();
@@ -180,40 +256,54 @@ namespace NEA_PROJECT
 
 
 
-            WavesManager wavesManager = new WavesManager(Player, Enemies, CurrentWave);
+
 
 
             Move1.Click += (s, args) =>
         {
-            ActiveTurn(Player.Moves[0]);
             Display_Panel.Controls.Clear();
-            EnableMainButtons(sender, e);
-            wavesManager.IncrementTurnsSurvived();
-            wavesManager.IncrementWave();
+            ActiveTurn(Player.Moves[0]);
+
+            if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+            {
+                EnableMainButtons();
+            }
         };
             Move2.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[1]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[1]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
             Move3.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[2]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[2]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
             Move4.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[3]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[3]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
         }
 
         private void Magic_Button_Click(object sender, EventArgs e)
         {
-            DisableButtons(sender, e);
+            DisableButtons();
             Button Move1 = new Button();
             Button Move2 = new Button();
             Button Move3 = new Button();
@@ -285,27 +375,43 @@ namespace NEA_PROJECT
             }
             Move1.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[0]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[0]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
             Move2.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[1]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[1]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
             Move3.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[2]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[2]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
             Move4.Click += (s, args) =>
             {
-                ActiveTurn(Player.Moves[3]);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                ActiveTurn(Player.Moves[3]);
+
+                if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+                {
+                    EnableMainButtons();
+                }
             };
 
 
@@ -314,11 +420,12 @@ namespace NEA_PROJECT
 
         private void Act_Button_Click(object sender, EventArgs e)
         {
-            DisableButtons(sender, e);
+            Combat_Engine combat_Engine = new Combat_Engine();
+            DisableButtons();
             Button Move1 = new Button();
             Button Move2 = new Button();
             Button Move3 = new Button();
-            
+
             int CurrentX = Move1.Location.X;
             int CurrentY = Move1.Location.Y;
             int MovesMade = 0;
@@ -346,26 +453,36 @@ namespace NEA_PROJECT
 
             Move1.Click += (s, args) =>
             {
-                ZeroOut();
+                BattleLog.Text = Environment.NewLine + Environment.NewLine + Player.Name + " is guarding!" + Environment.NewLine + "Defence Increased for one turn!";
+                Player.Endurance += 10; // Increase endurance temporarily
+                combat_Engine.ExcecuteTurn(Enemy1, Player);
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                EnableMainButtons();
+                Player.Endurance -= 10; // Reset endurance
             };
             Move2.Click += (s, args) =>
             {
-                ZeroOut();
+                BattleLog.Text = Environment.NewLine + Environment.NewLine + Player.Name + " is focusing!" + Environment.NewLine + "Strength and Mana Increased!";
+                Player.Strength += 5;
+                Player.CurrentMana += 25;
+                combat_Engine.ExcecuteTurn(Enemy1, Player);
+                BattleLog.Text +=  battleLog;
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                EnableMainButtons();
             };
             Move3.Click += (s, args) =>
             {
-                ZeroOut();
+                BattleLog.Text += Environment.NewLine + Environment.NewLine + Player.Name + " is inspecting!" + Environment.NewLine + "Analyzing enemy!";
+                BattleLog.Text += Environment.NewLine + Enemy1.Name + " Description: " + Enemy1.Description;
+                combat_Engine.ExcecuteTurn(Enemy1, Player);
+
                 Display_Panel.Controls.Clear();
-                EnableMainButtons(sender, e);
+                EnableMainButtons();
             };
 
         }
 
-        private void DisableButtons(object sender, EventArgs e)
+        private void DisableButtons()
         {
             Combat_Button.Visible = false;
             Magic_Button.Visible = false;
@@ -376,16 +493,20 @@ namespace NEA_PROJECT
             Items_Button.Enabled = false;
             Act_Button.Enabled = false;
         }
-        private void EnableMainButtons(object sender, EventArgs e)
+        private void EnableMainButtons()
         {
-            Combat_Button.Visible = true;
-            Magic_Button.Visible = true;
-            Items_Button.Visible = true;
-            Act_Button.Visible = true;
-            Combat_Button.Enabled = true;
-            Magic_Button.Enabled = true;
-            Items_Button.Enabled = true;
-            Act_Button.Enabled = true;
+            if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
+            {
+                Combat_Button.Visible = true;
+                Magic_Button.Visible = true;
+                Items_Button.Visible = true;
+                Act_Button.Visible = true;
+                Combat_Button.Enabled = true;
+                Magic_Button.Enabled = true;
+                Items_Button.Enabled = true;
+                Act_Button.Enabled = true;
+            }
+            
         }
         private void EnemyHP_Label_Change()
         {
@@ -411,18 +532,29 @@ namespace NEA_PROJECT
 
         }
 
-        public void ZeroOut()
+        private void EnemyMP_Label_Change()
         {
-            int OriginalStrength = Player.Strength;
-            int OriginalMind = Player.Mind;
-
-            
-
-            ActiveTurn(Player.Moves[0]);
-
-            Player.Strength = OriginalStrength;
-            Player.Mind = OriginalMind;
+            int count = Enemy1.CurrentMana / 2;
+            int count2 = Enemy1.StartingMana / 2;
+            if (count > count2)
+            {
+                count = count2;
+            }
+            if (count2 < 1)
+            {
+                count2 = 0;
+            }
+            if (count < 0)
+            {
+                count = 0;
+            }
+            EnemyMP_Label.Text = "Enemy MP: [ " + ("#".PadLeft(count, '#'));
+            EnemyMP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
         }
-        
+
+        private void Floor_Label_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

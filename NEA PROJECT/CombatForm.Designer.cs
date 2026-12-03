@@ -100,6 +100,7 @@
             Floor_Label.Size = new Size(166, 32);
             Floor_Label.TabIndex = 6;
             Floor_Label.Text = "Floor 1 / BOSS: X";
+            Floor_Label.Click += Floor_Label_Click;
             // 
             // EnemyName_Label
             // 

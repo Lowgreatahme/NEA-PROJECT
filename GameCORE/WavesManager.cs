@@ -20,6 +20,8 @@ namespace GameCORE
 
         public void ScaleEnemy(Enemy enemy, int scale)
         {
+            enemy.CurrentVigor = enemy.Vigor;
+            enemy.CurrentMana = enemy.StartingMana;
             enemy.CurrentVigor *= scale;
             enemy.Strength *= scale;
             enemy.Endurance *= scale;

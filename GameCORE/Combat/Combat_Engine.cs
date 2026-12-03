@@ -141,5 +141,13 @@ do
           
            
         }
+
+        public void EnemyTurnOnly(Enemy enemy, AshBorn player)
+        {
+           
+            
+                ExcecuteTurn(enemy, player);
+            
+        }
     }
 }
