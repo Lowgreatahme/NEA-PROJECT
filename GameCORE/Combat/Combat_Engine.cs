@@ -15,7 +15,7 @@ namespace GameCORE.Combat
           
             if (enemy.Speed > Player.Speed || enemy.Speed == Player.Speed)
             {
-                ExcecuteTurn(enemy, Player);
+                ExcecuteEnemyTurn(enemy, Player);
                 if (Player.CurrentVigor > 0)
                 {
                     ExcecutePlayerTurn(Player, enemy, move);
@@ -27,12 +27,13 @@ namespace GameCORE.Combat
                 ExcecutePlayerTurn(Player, enemy, move);
                 if (enemy.CurrentVigor > 0)
                 {
-                    ExcecuteTurn(enemy, Player);
+                    ExcecuteEnemyTurn(enemy, Player);
                 }
                 
             }
             
         }
+        
         public void ExcecutePlayerTurn(Character Attacker, Character Target, Move move)
         {
             AshBorn PlayerAttacker = (AshBorn)Attacker;
@@ -63,7 +64,7 @@ namespace GameCORE.Combat
 
             
         }
-        public void ExcecuteTurn(Character Attacker, Character Target)
+        public void ExcecuteEnemyTurn(Character Attacker, Character Target)
         {
            
              if (Attacker is Enemy)
@@ -142,12 +143,6 @@ do
            
         }
 
-        public void EnemyTurnOnly(Enemy enemy, AshBorn player)
-        {
-           
-            
-                ExcecuteTurn(enemy, player);
-            
-        }
+        
     }
 }

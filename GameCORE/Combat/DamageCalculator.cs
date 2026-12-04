@@ -25,6 +25,10 @@ namespace GameCORE.Combat
                 double Resistance = defender.WeaponResistance[weapon.DamageType]; //Use of a dictionary by looking up if the defender has resistance to the weapon's damage type and stores it into resistance.
                 double Mitigation = rng.Next(3, 7) / 100.0; //Returns a number between 0.03 and 0.07 as a mitigation to apply RNG like in Pokemon. This is a random number between 3% and 7% to simulate variability in damage.
                 RawDamage = RawDamage + ((BaseDamage + (AttackerStrength * Scaling)) * Resistance) - (DefenderEndurance * Mitigation);
+                if (RawDamage < 0)
+                {
+                    RawDamage = 0;
+                }
                 return (int)RawDamage;
             }
             if (weapon.MindMultiplier > 0)
@@ -37,6 +41,10 @@ namespace GameCORE.Combat
                 double Resistance = defender.WeaponResistance[weapon.DamageType]; //Use of a dictionary by looking up if the defender has resistance to the weapon's damage type and stores it into resistance.
                 double Mitigation = rng.Next(3, 7) / 100.0; //Returns a number between 0.03 and 0.07 as a mitigation to apply RNG like in Pokemon. This is a random number between 3% and 7% to simulate variability in damage.
                 RawDamage = RawDamage + ((BaseDamage + (AttackerMind * Scaling)) * Resistance) - (DefenderEndurance * Mitigation);
+                if (RawDamage < 0)
+                {
+                    RawDamage = 0;
+                }
                 return (int)RawDamage;
             }
             else
@@ -47,6 +55,10 @@ namespace GameCORE.Combat
                 double Resistance = defender.WeaponResistance[weapon.DamageType]; //Use of a dictionary by looking up if the defender has resistance to the weapon's damage type and stores it into resistance.
                 double Mitigation = rng.Next(3, 7) / 100.0; //Returns a number between 0.03 and 0.07 as a mitigation to apply RNG like in Pokemon. This is a random number between 3% and 7% to simulate variability in damage.
                 RawDamage = RawDamage + (BaseDamage * Resistance) - (DefenderEndurance * Mitigation);
+                if (RawDamage < 0)
+                {
+                    RawDamage = 0;
+                }
                 return (int)RawDamage;
             }
         }
@@ -59,6 +71,10 @@ namespace GameCORE.Combat
             double Resistance = defender.TypeResistance[move.DamageType];
             double Mitigation = rng.Next(3, 7) / 100.0;
             RawDamage = ((BaseDamage + (AttackerStrength) * Resistance) - (DefenderEndurance * Mitigation));
+            if (RawDamage < 0)
+            {
+                RawDamage = 0;
+            }
             return (int)RawDamage;
         }
     }

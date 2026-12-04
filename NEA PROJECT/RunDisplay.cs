@@ -8,9 +8,9 @@ using System.Windows.Forms;
 
 namespace NEA_PROJECT
 {
-    public partial class GameOver : Form
+    public partial class RunDisplay : Form
     {
-        public GameOver()
+        public RunDisplay()
         {
             InitializeComponent();
         }

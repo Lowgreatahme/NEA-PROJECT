@@ -31,7 +31,7 @@ namespace NEA_PROJECT
 
         public void ActiveTurn(Move SelectedMove)
         {
-
+            Combat_Engine combat_Engine = new Combat_Engine();
 
 
 
@@ -40,21 +40,31 @@ namespace NEA_PROJECT
 
             if (Player.CurrentMana < SelectedMove.ManaCost)
             {
-
+                combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
                 BattleLog.Text = "Not Enough Mana!";
-                EnemyHP_Label_Change();
+                HP_Label_Change(Player);
+                MP_Label_Change(Player);
                 return;
             }
 
-            Combat_Engine combat_Engine = new Combat_Engine();
+            
 
             combat_Engine.TurnOrder(Enemy1, Player, SelectedMove);
+
+            if (Player.CurrentVigor <= 0)
+            {
+                DisableButtons();
+                Display_Panel.Controls.Clear();
+                GAMEOVER();
+            }
 
             battleLog = $"Battle Log:\r\n" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" + $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana} \r\n \r\n" + $"{Enemy1.Name} dealt {Enemy1.LastDamageDealt} damage to {Player.Name}\r\n" + $"{Player.Name} dealt {Player.LastDamageDealt} damage to {Enemy1.Name}";
 
             BattleLog.Text = battleLog;
-            EnemyHP_Label_Change();
-            EnemyMP_Label_Change();
+            HP_Label_Change(Enemy1);
+            MP_Label_Change(Enemy1);
+            HP_Label_Change(Player);
+            MP_Label_Change(Player);
 
             if (Enemy1.CurrentVigor <= 0)
             {
@@ -97,8 +107,10 @@ namespace NEA_PROJECT
 
                         BattleLog.Text = battleLog;
 
-                        EnemyHP_Label_Change();
-                        EnemyMP_Label_Change();
+                        HP_Label_Change(Enemy1);
+                        MP_Label_Change(Enemy1);
+                        HP_Label_Change(Player);
+                        MP_Label_Change(Player);
 
                         Display_Panel.Controls.Clear();
 
@@ -165,8 +177,10 @@ namespace NEA_PROJECT
                 BattleLog.Text = battleLog = $"Battle Log:\r\n" +
         $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" +
         $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana}";
-                EnemyHP_Label_Change();
-                EnemyMP_Label_Change();
+                HP_Label_Change(Enemy1);
+                MP_Label_Change(Enemy1);
+                HP_Label_Change(Player);
+                MP_Label_Change(Player);
             }
             else
             {
@@ -455,7 +469,8 @@ namespace NEA_PROJECT
             {
                 BattleLog.Text = Environment.NewLine + Environment.NewLine + Player.Name + " is guarding!" + Environment.NewLine + "Defence Increased for one turn!";
                 Player.Endurance += 10; // Increase endurance temporarily
-                combat_Engine.ExcecuteTurn(Enemy1, Player);
+                combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
+                BattleLog.Text += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
                 Display_Panel.Controls.Clear();
                 EnableMainButtons();
                 Player.Endurance -= 10; // Reset endurance
@@ -465,8 +480,8 @@ namespace NEA_PROJECT
                 BattleLog.Text = Environment.NewLine + Environment.NewLine + Player.Name + " is focusing!" + Environment.NewLine + "Strength and Mana Increased!";
                 Player.Strength += 5;
                 Player.CurrentMana += 25;
-                combat_Engine.ExcecuteTurn(Enemy1, Player);
-                BattleLog.Text +=  battleLog;
+                combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
+                BattleLog.Text += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
                 Display_Panel.Controls.Clear();
                 EnableMainButtons();
             };
@@ -474,8 +489,8 @@ namespace NEA_PROJECT
             {
                 BattleLog.Text += Environment.NewLine + Environment.NewLine + Player.Name + " is inspecting!" + Environment.NewLine + "Analyzing enemy!";
                 BattleLog.Text += Environment.NewLine + Enemy1.Name + " Description: " + Enemy1.Description;
-                combat_Engine.ExcecuteTurn(Enemy1, Player);
-
+                combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
+                BattleLog.Text += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
                 Display_Panel.Controls.Clear();
                 EnableMainButtons();
             };
@@ -508,11 +523,11 @@ namespace NEA_PROJECT
             }
             
         }
-        private void EnemyHP_Label_Change()
+        private void HP_Label_Change(Character character)
         {
 
-            int count = Enemy1.CurrentVigor / 10;
-            int count2 = Enemy1.Vigor / 10;
+            int count = character.CurrentVigor / 8;
+            int count2 = character  .Vigor / 8;
 
             if (count > count2)
             {
@@ -526,35 +541,69 @@ namespace NEA_PROJECT
             {
                 count = 0;
             }
-            EnemyHP_Label.Text = "Enemy HP: [ " + ("#".PadLeft(count, '#'));
-            EnemyHP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
+            if (character == Enemy1)
+            {
+                EnemyHP_Label.Text = "Enemy HP: [ " + ("#".PadLeft(count, '#'));
+                EnemyHP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
+            }
+            if (character == Player)
+            {
+                Player_HP_Label.Text = $"Player HP: [" + ("#").PadLeft(count, '#');
+                Player_HP_Label.Text += ("-").PadLeft(count2 - count, '-') + " ]";
+            }
 
 
         }
 
-        private void EnemyMP_Label_Change()
+        private void MP_Label_Change(Character character)
         {
-            int count = Enemy1.CurrentMana / 2;
-            int count2 = Enemy1.StartingMana / 2;
+            int count = character.CurrentMana / 8;
+            int count2 = character.StartingMana / 8;
             if (count > count2)
             {
                 count = count2;
             }
             if (count2 < 1)
             {
-                count2 = 0;
+                count2 = 5;
             }
             if (count < 0)
             {
-                count = 0;
+                count = 5;
             }
-            EnemyMP_Label.Text = "Enemy MP: [ " + ("#".PadLeft(count, '#'));
-            EnemyMP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
+            if (character == Enemy1)
+            {
+                EnemyMP_Label.Text = "Enemy MP: [ " + ("#".PadLeft(count, '#'));
+                EnemyMP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
+            }
+            if (character == Player)
+            {
+                Player_MP_Label.Text = $"Player MP: [" + ("#").PadLeft(count, '#');
+                Player_MP_Label.Text += ("-").PadLeft(count2 - count, '-') + " ]";
+            }
+            
         }
 
-        private void Floor_Label_Click(object sender, EventArgs e)
+        public void GAMEOVER()
         {
+            BattleLog.Text += "\r\nGame Over!";
+            DisableButtons();
+            
 
+            Button ENDRUN = new Button();
+            ENDRUN.Size = new Size(120, 40);
+            ENDRUN.Text = "End Run";
+            Display_Panel.Controls.Add(ENDRUN);
+            ENDRUN.Location = new Point(0, 0);
+            ENDRUN.Visible = true;
+            ENDRUN.BringToFront();
+            ENDRUN.Click += (s, args) =>
+            {
+                this.Close();
+                RunDisplay runDisplayForm = new RunDisplay();
+                runDisplayForm.Show();
+            };
         }
+
     }
 }
