@@ -102,7 +102,6 @@
             Floor_Label.Size = new Size(166, 32);
             Floor_Label.TabIndex = 6;
             Floor_Label.Text = "Floor 1 / BOSS: X";
-           
             // 
             // EnemyName_Label
             // 
@@ -118,7 +117,7 @@
             // 
             EnemyHP_Label.AutoSize = true;
             EnemyHP_Label.Font = new Font("Segoe UI", 12F);
-            EnemyHP_Label.Location = new Point(42, 69);
+            EnemyHP_Label.Location = new Point(407, 69);
             EnemyHP_Label.Name = "EnemyHP_Label";
             EnemyHP_Label.Size = new Size(126, 28);
             EnemyHP_Label.TabIndex = 8;
@@ -128,7 +127,7 @@
             // 
             EnemyMP_Label.AutoSize = true;
             EnemyMP_Label.Font = new Font("Segoe UI", 12F);
-            EnemyMP_Label.Location = new Point(42, 112);
+            EnemyMP_Label.Location = new Point(407, 112);
             EnemyMP_Label.Name = "EnemyMP_Label";
             EnemyMP_Label.Size = new Size(130, 28);
             EnemyMP_Label.TabIndex = 9;
@@ -155,7 +154,7 @@
             // 
             Player_HP_Label.AutoSize = true;
             Player_HP_Label.Font = new Font("Segoe UI", 12F);
-            Player_HP_Label.Location = new Point(320, 69);
+            Player_HP_Label.Location = new Point(42, 69);
             Player_HP_Label.Name = "Player_HP_Label";
             Player_HP_Label.Size = new Size(121, 28);
             Player_HP_Label.TabIndex = 14;
@@ -165,7 +164,7 @@
             // 
             Player_MP_Label.AutoSize = true;
             Player_MP_Label.Font = new Font("Segoe UI", 12F);
-            Player_MP_Label.Location = new Point(320, 112);
+            Player_MP_Label.Location = new Point(42, 112);
             Player_MP_Label.Name = "Player_MP_Label";
             Player_MP_Label.Size = new Size(130, 28);
             Player_MP_Label.TabIndex = 15;

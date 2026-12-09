@@ -8,7 +8,7 @@ namespace GameCORE.Characters
     public class Enemy : Character
     {
         public bool IsBoss { get; set; }
-
+        public string weaknesses { get; set; }
         public string Description { get; set; }
     }
 }

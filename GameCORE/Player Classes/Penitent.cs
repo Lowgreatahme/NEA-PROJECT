@@ -26,7 +26,7 @@ namespace GameCORE.Player_Classes
             Moves.Add(new Move("Flail Strike", MoveType.Physical, 35, DamageType.Physical, 0, 0));
             Moves.Add(new Move("Divine Smite", MoveType.Physical, 50, DamageType.Holy, 0, 0));
             Moves.Add(new Magic("Holy Light", MoveType.OffensiveMagic, 30, DamageType.Holy, 20));
-            Moves.Add(new Magic("Purifying Light", MoveType.SupportiveMagic, 40, DamageType.Holy, 30));
+            Moves.Add(new Magic("Purifying Light", MoveType.SupportiveMagic, 40, DamageType.Holy, 15));
             
 
             TypeResistance = new Dictionary<DamageType, double>

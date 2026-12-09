@@ -15,6 +15,7 @@ namespace GameCORE
         public int EnemiesDefeated { get; set; }
         public int TurnsSurvived { get; set; }
         
+        
         public Enemy CurrentEnemy { get; set; }
         public List<Enemy> Enemies { get; set; }
 

@@ -28,7 +28,7 @@ namespace NEA_PROJECT
 
         public List<Enemy> Enemies = new List<Enemy>(); //List of enemies loaded from the JSON file
         public Enemy Enemy1;
-
+        
         public void ActiveTurn(Move SelectedMove)
         {
             Combat_Engine combat_Engine = new Combat_Engine();
@@ -86,12 +86,13 @@ namespace NEA_PROJECT
                 {
                     
                     CurrentWave++;
+                    wavesManager.IncrementEnemiesDefeated();
+                    wavesManager.IncrementWave();
                     TurnNum = 1;
 
                     wavesManager.CurrentWave = CurrentWave;
 
-                    EnemyName_Label.Text = "Enemy: " + Enemy1.Name;
-                    battleLog = $"Battle Log:\r\n" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" + $"{Player.Name} HP: {Player.CurrentVigor}";
+                   
 
                     if (Enemies != null && Enemies.Count > 0)
                     {
@@ -99,7 +100,8 @@ namespace NEA_PROJECT
 
 
                         Enemy1 = wavesManager.SelectEnemyForWave();
-                        EnemyName_Label.Text = "Enemy: " + Enemy1.Name;
+                        FindEnemyWeakness(Enemy1);
+                        EnemyName_Label.Text = "Enemy: " + Enemy1.Name + " | Weaknesses - " + Enemy1.weaknesses;
 
                         BattleLog.Text = battleLog = $"Battle Log:\r\n" +
                 $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" +
@@ -172,7 +174,8 @@ namespace NEA_PROJECT
 
 
                 Enemy1 = wavesManager.SelectEnemyForWave();
-                EnemyName_Label.Text += " " + Enemy1.Name;
+                FindEnemyWeakness(Enemy1);
+                EnemyName_Label.Text = "Enemy: " + Enemy1.Name + "| Weaknesses - " + Enemy1.weaknesses;
 
                 BattleLog.Text = battleLog = $"Battle Log:\r\n" +
         $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" +
@@ -583,6 +586,15 @@ namespace NEA_PROJECT
             }
             
         }
+        public void FindEnemyWeakness(Enemy enemy)
+        {
+            enemy.weaknesses = string.Empty;
+
+            for (int x = 0; x < enemy.TypeResistance.Count; x++)
+            {
+                enemy.weaknesses = string.Join(", ", enemy.TypeResistance.Where(pleb => pleb.Value > 1.0).Select(pleb => pleb.Key.ToString()));
+            }
+        }
 
         public void GAMEOVER()
         {
@@ -599,8 +611,8 @@ namespace NEA_PROJECT
             ENDRUN.BringToFront();
             ENDRUN.Click += (s, args) =>
             {
+                RunDisplay runDisplayForm = new RunDisplay(wavesManager.CurrentWave, wavesManager.TurnsSurvived, wavesManager.EnemiesDefeated, wavesManager.CurrentEnemy);
                 this.Close();
-                RunDisplay runDisplayForm = new RunDisplay();
                 runDisplayForm.Show();
             };
         }
