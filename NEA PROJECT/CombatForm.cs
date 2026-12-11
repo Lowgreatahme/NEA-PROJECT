@@ -58,7 +58,8 @@ namespace NEA_PROJECT
                 GAMEOVER();
             }
 
-            battleLog = $"Battle Log:\r\n" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" + $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana} \r\n \r\n" + $"{Enemy1.Name} dealt {Enemy1.LastDamageDealt} damage to {Player.Name}\r\n" + $"{Player.Name} dealt {Player.LastDamageDealt} damage to {Enemy1.Name}";
+            battleLog = $"Battle Log:{Environment.NewLine}" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}{Environment.NewLine}" + $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana}";
+            battleLog += Environment.NewLine + string.Join(Environment.NewLine, combat_Engine.TotalCombatMessages);
 
             BattleLog.Text = battleLog;
             HP_Label_Change(Enemy1);
@@ -103,11 +104,9 @@ namespace NEA_PROJECT
                         FindEnemyWeakness(Enemy1);
                         EnemyName_Label.Text = "Enemy: " + Enemy1.Name + " | Weaknesses - " + Enemy1.weaknesses;
 
-                        BattleLog.Text = battleLog = $"Battle Log:\r\n" +
-                $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" +
-                $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana}";
+                        BattleLog.Text = battleLog = $"Battle Log:\r\n" + $"{Enemy1.Name} HP: {Enemy1.CurrentVigor}\r\n" + $"{Player.Name} HP: {Player.CurrentVigor} and MP: {Player.CurrentMana}";
 
-                        BattleLog.Text = battleLog;
+                        
 
                         HP_Label_Change(Enemy1);
                         MP_Label_Change(Enemy1);
@@ -161,7 +160,8 @@ namespace NEA_PROJECT
         {
             InitializeComponent();
             Enemies = JsonLoader.LoadEnemies("JSON Files\\EnemyData.json");
-
+            
+            
             wavesManager = new WavesManager(Player, Enemies, CurrentWave);
 
 
@@ -215,6 +215,8 @@ namespace NEA_PROJECT
                 Move1.Size = new Size(120, 40);
                 Move1.Text = Player.Moves[0].Name;
                 Display_Panel.Controls.Add(Move1);
+                MoveDescription(Move1, Player.Moves[0]);
+
 
                 MovesMade++;
             }
@@ -224,7 +226,7 @@ namespace NEA_PROJECT
                 Move2.Size = new Size(120, 40);
                 Move2.Text = Player.Moves[1].Name;
                 Display_Panel.Controls.Add(Move2);
-
+                MoveDescription(Move2, Player.Moves[1]);
                 if (MovesMade == 1)
                 {
                     Move2.Location = new Point(CurrentX, CurrentY + 40);
@@ -237,7 +239,7 @@ namespace NEA_PROJECT
                 Move3.Size = new Size(120, 40);
                 Move3.Text = Player.Moves[2].Name;
                 Display_Panel.Controls.Add(Move3);
-
+                MoveDescription(Move3, Player.Moves[2]);
                 if (MovesMade == 2)
                 {
                     Move3.Location = new Point(CurrentX, CurrentY + 80);
@@ -255,6 +257,7 @@ namespace NEA_PROJECT
                 Move4.Size = new Size(120, 40);
                 Move4.Text = Player.Moves[3].Name;
                 Display_Panel.Controls.Add(Move4);
+                MoveDescription(Move4, Player.Moves[3]);
                 if (MovesMade == 3)
                 {
                     Move4.Location = new Point(CurrentX, CurrentY + 120);
@@ -335,6 +338,7 @@ namespace NEA_PROJECT
                 Move1.Size = new Size(120, 40);
                 Move1.Text = Player.Moves[0].Name;
                 Display_Panel.Controls.Add(Move1);
+                MoveDescription(Move1, Player.Moves[0]);
 
                 MovesMade++;
             }
@@ -344,7 +348,7 @@ namespace NEA_PROJECT
                 Move2.Size = new Size(120, 40);
                 Move2.Text = Player.Moves[1].Name;
                 Display_Panel.Controls.Add(Move2);
-
+                MoveDescription(Move2, Player.Moves[1]);
                 if (MovesMade == 1)
                 {
                     Move2.Location = new Point(CurrentX, CurrentY + 40);
@@ -357,7 +361,7 @@ namespace NEA_PROJECT
                 Move3.Size = new Size(120, 40);
                 Move3.Text = Player.Moves[2].Name;
                 Display_Panel.Controls.Add(Move3);
-
+                MoveDescription(Move3, Player.Moves[2]);
                 if (MovesMade == 2)
                 {
                     Move3.Location = new Point(CurrentX, CurrentY + 80);
@@ -375,6 +379,7 @@ namespace NEA_PROJECT
                 Move4.Size = new Size(120, 40);
                 Move4.Text = Player.Moves[3].Name;
                 Display_Panel.Controls.Add(Move4);
+                MoveDescription(Move4, Player.Moves[3]);
                 if (MovesMade == 3)
                 {
                     Move4.Location = new Point(CurrentX, CurrentY + 120);
@@ -393,7 +398,17 @@ namespace NEA_PROJECT
             Move1.Click += (s, args) =>
             {
                 Display_Panel.Controls.Clear();
-                ActiveTurn(Player.Moves[0]);
+                if (Player.CurrentMana < Player.Moves[0].ManaCost)
+                {
+                    battleLog += Environment.NewLine + Environment.NewLine + "Not Enough Mana";
+                    EnableMainButtons();
+
+                }
+                else
+                {
+                    ActiveTurn(Player.Moves[0]);
+                }
+                
 
                 if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
                 {
@@ -403,7 +418,15 @@ namespace NEA_PROJECT
             Move2.Click += (s, args) =>
             {
                 Display_Panel.Controls.Clear();
-                ActiveTurn(Player.Moves[1]);
+                if (Player.CurrentMana < Player.Moves[1].ManaCost)
+                {
+                    battleLog += Environment.NewLine + Environment.NewLine + "Not Enough Mana";
+                    EnableMainButtons();
+                }
+                else
+                {
+                    ActiveTurn(Player.Moves[1]);
+                }
 
                 if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
                 {
@@ -413,7 +436,15 @@ namespace NEA_PROJECT
             Move3.Click += (s, args) =>
             {
                 Display_Panel.Controls.Clear();
-                ActiveTurn(Player.Moves[2]);
+                if (Player.CurrentMana < Player.Moves[2].ManaCost)
+                {
+                    battleLog += Environment.NewLine + Environment.NewLine + "Not Enough Mana";
+                    EnableMainButtons();
+                }
+                else
+                {
+                    ActiveTurn(Player.Moves[2]);
+                }
 
                 if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
                 {
@@ -423,6 +454,11 @@ namespace NEA_PROJECT
             Move4.Click += (s, args) =>
             {
                 Display_Panel.Controls.Clear();
+                if (Player.CurrentMana < Player.Moves[3].ManaCost)
+                {
+                    battleLog += Environment.NewLine + Environment.NewLine + "Not Enough Mana";
+                    EnableMainButtons();
+                }
                 ActiveTurn(Player.Moves[3]);
 
                 if (Enemy1.CurrentVigor > 0 && Player.CurrentVigor > 0)
@@ -449,18 +485,42 @@ namespace NEA_PROJECT
 
             Move1.Size = new Size(120, 40);
             Move1.Text = "Guard";
+            Move1.MouseHover += (s, args) =>
+            {
+                BattleLog.Text = $"Move: {Move1.Text}\r\n" + "Description: Temporarily increase defence for a turn to block incoming attack.";
+            };
+            Move1.MouseLeave += (s, args) =>
+            {
+                BattleLog.Text = battleLog;
+            };
             Display_Panel.Controls.Add(Move1);
 
             MovesMade++;
 
             Move2.Size = new Size(120, 40);
             Move2.Text = "Focus";
+            Move2.MouseHover += (s, args) =>
+            {
+                BattleLog.Text = $"Move: {Move2.Text}\r\n" + "Description: Temporarily increase strength and mana for a turn to boost next attack.";
+            };
+            Move2.MouseLeave += (s, args) =>
+            {
+                BattleLog.Text = battleLog;
+            };
             Display_Panel.Controls.Add(Move2);
 
             MovesMade++;
 
             Move3.Size = new Size(120, 40);
             Move3.Text = "Inspect";
+            Move3.MouseHover += (s, args) =>
+            {
+                BattleLog.Text = $"Move: {Move3.Text}\r\n" + "Description: Analyze the enemy description to gain insight into their weaknesses. \r\n WARNING - THIS IS JUST FLAVOUR TEXT AND HAS NO COMBAT EFFECT";
+            };
+            Move3.MouseLeave += (s, args) =>
+            {
+                BattleLog.Text = battleLog;
+            };
             Display_Panel.Controls.Add(Move3);
 
             Move2.Location = new Point(CurrentX, CurrentY + 40);
@@ -470,23 +530,43 @@ namespace NEA_PROJECT
 
             Move1.Click += (s, args) =>
             {
-                BattleLog.Text = Environment.NewLine + Environment.NewLine + Player.Name + " is guarding!" + Environment.NewLine + "Defence Increased for one turn!";
-                Player.Endurance += 10; // Increase endurance temporarily
+                battleLog = Environment.NewLine + Environment.NewLine + Player.Name + " is guarding!" + Environment.NewLine + "Defence Increased for one turn!";
+                Player.Endurance += 10; 
                 combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
-                BattleLog.Text += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
+                battleLog += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
                 Display_Panel.Controls.Clear();
-                EnableMainButtons();
-                Player.Endurance -= 10; // Reset endurance
+                BattleLog.Text = battleLog;
+                if (Player.CurrentVigor < 0)
+                {
+                    GAMEOVER();
+                }
+                else
+                {
+                    EnableMainButtons();
+                }
+
+
+                
+                Player.Endurance -= 10;
+                
             };
             Move2.Click += (s, args) =>
             {
-                BattleLog.Text = Environment.NewLine + Environment.NewLine + Player.Name + " is focusing!" + Environment.NewLine + "Strength and Mana Increased!";
+                battleLog = Environment.NewLine + Environment.NewLine + Player.Name + " is focusing!" + Environment.NewLine + "Strength and Mana Increased!";
                 Player.Strength += 5;
                 Player.CurrentMana += 25;
                 combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
-                BattleLog.Text += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
+                battleLog += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
                 Display_Panel.Controls.Clear();
-                EnableMainButtons();
+                if (Player.CurrentVigor < 0)
+                {
+                    GAMEOVER();
+                }
+                else
+                {
+                    EnableMainButtons();
+                }
+                
             };
             Move3.Click += (s, args) =>
             {
@@ -495,7 +575,15 @@ namespace NEA_PROJECT
                 combat_Engine.ExcecuteEnemyTurn(Enemy1, Player);
                 BattleLog.Text += Environment.NewLine + "" + Enemy1.Name + " attacked while " + Player.Name + " was stationary and dealt " + Enemy1.LastDamageDealt + " damage to " + Player.Name + "!";
                 Display_Panel.Controls.Clear();
-                EnableMainButtons();
+                if (Player.CurrentVigor < 0)
+                {
+                    GAMEOVER();
+                }
+                else
+                {
+                    EnableMainButtons();
+                }
+                
             };
 
         }
@@ -574,16 +662,11 @@ namespace NEA_PROJECT
             {
                 count = 5;
             }
-            if (character == Enemy1)
-            {
-                EnemyMP_Label.Text = "Enemy MP: [ " + ("#".PadLeft(count, '#'));
-                EnemyMP_Label.Text += ("-".PadLeft(count2 - count, '-')) + " ]";
-            }
-            if (character == Player)
-            {
+           
+            
                 Player_MP_Label.Text = $"Player MP: [" + ("#").PadLeft(count, '#');
                 Player_MP_Label.Text += ("-").PadLeft(count2 - count, '-') + " ]";
-            }
+            
             
         }
         public void FindEnemyWeakness(Enemy enemy)
@@ -595,7 +678,17 @@ namespace NEA_PROJECT
                 enemy.weaknesses = string.Join(", ", enemy.TypeResistance.Where(pleb => pleb.Value > 1.0).Select(pleb => pleb.Key.ToString()));
             }
         }
-
+        public void MoveDescription(Button button, Move move)
+        {
+            button.MouseHover += (s, args) =>
+            {
+                BattleLog.Text = $"Move: {move.Name}\r\n" + $"Description: {move.Description}";
+            };
+            button.MouseLeave += (s, args) =>
+            {
+                BattleLog.Text = battleLog;
+            };
+        }
         public void GAMEOVER()
         {
             BattleLog.Text += "\r\nGame Over!";
@@ -616,6 +709,7 @@ namespace NEA_PROJECT
                 runDisplayForm.Show();
             };
         }
+        
 
     }
 }

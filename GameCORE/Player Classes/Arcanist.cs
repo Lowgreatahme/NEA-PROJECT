@@ -26,10 +26,10 @@ namespace GameCORE.Player_Classes
 
             Weapon = new Weapon { Name = "Basic Arcane Staff", DamageType = DamageType.Magic, BaseDamage = 5, Description = "A staff with a crystal imbued with arcane energy, enhancing magical attacks.", StrengthMultiplier = 0.5, MindMultiplier = 1.5, Rarity = Rarity.Common };
 
-            Moves.Add(new Move("Staff Strike", MoveType.Physical, 20, DamageType.Physical, 100, 0));
-            Moves.Add(new Magic("Arcane Bolt", MoveType.OffensiveMagic, 30, DamageType.Magic, 10));
-            Moves.Add(new Magic("Thunderclap", MoveType.OffensiveMagic, 50, DamageType.Lightning, 20));
-            Moves.Add(new Magic("Flame Wave", MoveType.OffensiveMagic, 45, DamageType.Fire, 25));
+            Moves.Add(new Move("Staff Strike", MoveType.Physical, 20, DamageType.Physical, 95, 0, "A basic strike with the arcane staff\nDamage Type: Physical\nBase Damage: 20\nAccuracy: 95%"));
+            Moves.Add(new Magic("Arcane Bolt", MoveType.OffensiveMagic, 30, DamageType.Magic, 10, "A bolt of pure arcane energy.\nDamage Type: Magic\nBase Damage: 30\nAccuracy: 100%"));
+            Moves.Add(new Magic("Thunderclap", MoveType.OffensiveMagic, 50, DamageType.Lightning, 20, "A powerful shockwave of lightning.\nDamage Type: Lightning\nBase Damage: 50\nAccuracy: 100%"));
+            Moves.Add(new Magic("Flame Wave", MoveType.OffensiveMagic, 45, DamageType.Fire, 25, "A wave of intense flames.\nDamage Type: Fire\nBase Damage: 45\nAccuracy: 100%"));
 
             TypeResistance = new Dictionary<DamageType, double>
 {

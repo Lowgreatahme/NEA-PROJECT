@@ -23,10 +23,10 @@ namespace GameCORE.Player_Classes
             GetDescription = "A flagellant warrior who endures suffering to fuel their divine wrath and protect the faithful.";
             Weapon = new Weapon { Name = "Rusty Flail", DamageType = DamageType.Physical, BaseDamage = 10, Description = "A heavy flail that delivers crushing blows.", StrengthMultiplier = 1.5, MindMultiplier = 0.8, Rarity = Rarity.Common };
 
-            Moves.Add(new Move("Flail Strike", MoveType.Physical, 35, DamageType.Physical, 0, 0));
-            Moves.Add(new Move("Divine Smite", MoveType.Physical, 50, DamageType.Holy, 0, 0));
-            Moves.Add(new Magic("Holy Light", MoveType.OffensiveMagic, 30, DamageType.Holy, 20));
-            Moves.Add(new Magic("Purifying Light", MoveType.SupportiveMagic, 40, DamageType.Holy, 15));
+            Moves.Add(new Move("Flail Strike", MoveType.Physical, 35, DamageType.Physical, 90, 0, "A heavy strike with the flail\nDamage Type: Physical\nBase Damage: 35\nAccuracy: 90%"));
+            Moves.Add(new Move("Divine Smite", MoveType.Physical, 50, DamageType.Holy, 100, 0, "A divine strike against the undead\nDamage Type: Holy\nBase Damage: 50\nAccuracy: 100%"));
+            Moves.Add(new Magic("Holy Light", MoveType.OffensiveMagic, 30, DamageType.Holy, 20, "A beam of divine light.\nDamage Type: Holy\nBase Damage: 30"));
+            Moves.Add(new Magic("Purifying Light", MoveType.SupportiveMagic, 40, DamageType.Holy, 15, "A cleansing beam of light.\nDamage Type: Holy\nBase Damage: 40"));
             
 
             TypeResistance = new Dictionary<DamageType, double>

@@ -10,9 +10,11 @@ namespace GameCORE.Combat
     public class Combat_Engine
     {
         public string ChosenMove;
+        public List<string> TotalCombatMessages = new List<string>();
         public void TurnOrder(Enemy enemy, AshBorn Player, Move move)
         {
-          
+          TotalCombatMessages.Clear();
+
             if (enemy.Speed > Player.Speed || enemy.Speed == Player.Speed)
             {
                 ExcecuteEnemyTurn(enemy, Player);
@@ -45,6 +47,7 @@ namespace GameCORE.Combat
                 int damage = DamageCalculator.CalculateDamage(PlayerAttacker, EnemyTarget, PlayerAttacker.Weapon, move);
                 EnemyTarget.CurrentVigor = EnemyTarget.CurrentVigor - damage;
                 PlayerAttacker.LastDamageDealt = damage;
+                TotalCombatMessages.Add($"{PlayerAttacker.Name} used {move.Name} and dealt {damage} damage to {EnemyTarget.Name}!");
             }
             if (move.MoveType == MoveType.OffensiveMagic)
             {
@@ -53,12 +56,14 @@ namespace GameCORE.Combat
                 EnemyTarget.CurrentVigor = EnemyTarget.CurrentVigor - Magicdamage;
                 Attacker.CurrentMana -= move.ManaCost;
                 PlayerAttacker.LastDamageDealt = Magicdamage;
+                TotalCombatMessages.Add($"{PlayerAttacker.Name} used {move.Name} and dealt {Magicdamage} {move.DamageType} damage to {EnemyTarget.Name}!");
             }
             if (move.MoveType == MoveType.SupportiveMagic)
             {
                 int Healing = HealingCalculator.CalculateHealing(PlayerAttacker, move, PlayerAttacker.Weapon);
                 PlayerAttacker.CurrentVigor = PlayerAttacker.CurrentVigor + Healing;
                 Attacker.CurrentMana -= move.ManaCost;
+                TotalCombatMessages.Add($"{PlayerAttacker.Name} used {move.Name} and healed for {Healing} Vigor!");
 
             }
 
@@ -104,10 +109,12 @@ do
                             AshBornTarget.CurrentVigor = AshBornTarget.CurrentVigor - MagicDamage;
                             EnemyAttacker.CurrentMana -= EnemyAttacker.Moves[x].ManaCost;
                             EnemyAttacker.LastDamageDealt = MagicDamage;
+                            TotalCombatMessages.Add($"{EnemyAttacker.Name} used {ChosenMove} and dealt {MagicDamage} {EnemyAttacker.Moves[x].DamageType} damage to {AshBornTarget.Name}!");
+
 
                             if (AshBornTarget.CurrentVigor <= 0)
                             {
-                                //Player is Dead!
+                                TotalCombatMessages.Add($"{EnemyAttacker.Name} used {ChosenMove} and defeated {AshBornTarget.Name}!");
                                 break;
                             }
                         }
@@ -117,6 +124,7 @@ do
                             int Healing = HealingCalculator.CalculateEnemyHealing(EnemyAttacker, EnemyAttacker.Moves[x]);
                             EnemyAttacker.CurrentVigor = EnemyAttacker.CurrentVigor + Healing;
                             EnemyAttacker.CurrentMana -= EnemyAttacker.Moves[x].ManaCost;
+                            TotalCombatMessages.Add($"{EnemyAttacker.Name} used {ChosenMove} and healed for {Healing} Vigor!");
                         }
                         else if (EnemyAttacker.Moves[x].MoveType == MoveType.Physical)
                         {
@@ -124,9 +132,11 @@ do
                             int damage = DamageCalculator.CalculateEnemyDamage(EnemyAttacker, AshBornTarget, EnemyAttacker.Moves[x]); // PHYSICAL ATTACK
                             AshBornTarget.CurrentVigor = AshBornTarget.CurrentVigor - damage;
                             EnemyAttacker.LastDamageDealt = damage;
+                            TotalCombatMessages.Add($"{EnemyAttacker.Name} used {ChosenMove} and dealt {damage} damage to {AshBornTarget.Name}!");
                             if (AshBornTarget.CurrentVigor <= 0)
                             {
-                                //Player is Dead!
+                                TotalCombatMessages.Add($"{EnemyAttacker.Name} used {ChosenMove} and defeated {AshBornTarget.Name}!");
+                                
                                 break;
                             }
                             
